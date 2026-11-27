@@ -21,6 +21,19 @@ export class Videojocs {
          */
     }
 
+    obtenirVideojocPerId(id: string) {     // eac4 2.3
+        return this.http.get<VideojocApi>(`${this.apiUrl}/${id}`).pipe(map(Videojoc => adaptarVideojoc(Videojoc))
+        );
+    }
+    /**                         tots els videojocs                           un videojoc
+     * 
+     * mètode                   obtenirVideojocs()                           obtenirVideojocPerId(id)
+     * petició                  GET                                          GET
+     * endpoint                 /videojocs                                   /videojocs/1
+     * tipus de resposta        VideojocApi[]                                VideojocApi
+     * adaptador                un per cada videojoc                         un únic videojoc
+     */
+
     crearVideojoc(videojoc: Omit<VideojocApi, 'id'>) {  // POST
         return this.http.post<VideojocApi>(this.apiUrl, videojoc).pipe(
             map(resposta => adaptarVideojoc(resposta))

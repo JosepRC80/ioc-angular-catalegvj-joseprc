@@ -14,6 +14,8 @@ import { Component, EventEmitter, inject, Output } from '@angular/core'; // Impo
 import { ReactiveFormsModule, FormGroup, FormControl, Validators, AsyncValidatorFn, AbstractControl } from '@angular/forms'; // Permet utilitzar formularis reactius i validacions
 import { Videojocs } from '../../services/videojocs.service';
 import { map, catchError, of, switchMap, timer, filter, take } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /** Defineix les dades que enviarem al component pare quan l'usuari apliqui els filtres de cerca */
 export interface CriterisFiltre {
@@ -40,6 +42,7 @@ export class FiltresVideojocs {
 
   // Injectem el servei que permet consultar els videojocs de l'API
   private readonly videojocsService = inject(Videojocs);
+  private readonly route = inject(ActivatedRoute);
 
   // Formulari reactiu que guarda el text de cerca i la categoria seleccionada
   formulariCerca = new FormGroup({
@@ -55,6 +58,16 @@ export class FiltresVideojocs {
 
   constructor() {
     this.carregarHistorial();
+
+    // Recuperem els criteris de cerca des de l'URL
+    this.route.queryParamMap.pipe(
+      takeUntilDestroyed()
+    ).subscribe(params => {
+      this.formulariCerca.patchValue({
+        text: params.get('cerca') ?? '',
+        categoria: params.get('categoria') ?? ''
+      });
+    });
   }
 
   /**
@@ -95,28 +108,28 @@ export class FiltresVideojocs {
 
         if (Array.isArray(historial)) {
 
-        // Comprovem que les cerques recuperades tinguin el format correcte
-        const cerquesValides: CriterisFiltre[] = historial.filter(
-          (cerca): cerca is CriterisFiltre =>
-            cerca !== null &&
-            typeof cerca === 'object' &&
-            typeof cerca.text === 'string' &&
-            typeof cerca.categoria === 'string'
-        );
+          // Comprovem que les cerques recuperades tinguin el format correcte
+          const cerquesValides: CriterisFiltre[] = historial.filter(
+            (cerca): cerca is CriterisFiltre =>
+              cerca !== null &&
+              typeof cerca === 'object' &&
+              typeof cerca.text === 'string' &&
+              typeof cerca.categoria === 'string'
+          );
 
-        // Eliminem els duplicats, conservant la cerca més recent
-        this.historialCerques = cerquesValides.filter(
-          (cerca, index, totes) =>
-            totes.findIndex(anterior =>
-              anterior.text.toLowerCase() === cerca.text.toLowerCase() &&
-              anterior.categoria === cerca.categoria
-            ) === index
-        ).slice(0, 5);
+          // Eliminem els duplicats, conservant la cerca més recent
+          this.historialCerques = cerquesValides.filter(
+            (cerca, index, totes) =>
+              totes.findIndex(anterior =>
+                anterior.text.toLowerCase() === cerca.text.toLowerCase() &&
+                anterior.categoria === cerca.categoria
+              ) === index
+          ).slice(0, 5);
 
-        // Actualitzem les dades guardades amb l'historial net
-        localStorage.setItem(
-          this.clauHistorial,
-          JSON.stringify(this.historialCerques)
+          // Actualitzem les dades guardades amb l'historial net
+          localStorage.setItem(
+            this.clauHistorial,
+            JSON.stringify(this.historialCerques)
           );
         }
       }

@@ -1,1 +1,51 @@
-<p>detall-videojoc works!</p>
+<h2>Detall del videojoc</h2>
+
+@if (missatgeError()) {
+<p>{{ missatgeError() }}</p>
+}
+
+@if (videojoc(); as joc) {
+<h3>{{ joc.titol }}</h3>
+<p>Identificador: {{ id }}</p>
+
+<nav class="pestanyes">
+    <a [routerLink]="[]"
+    [queryParams]="{ tab: 'detall' }"
+    [class.actiu]="pestanyaActiva() === 'detall'">
+    Detall
+    </a>
+
+    <a [routerLink]="[]"
+    [queryParams]="{ tab: 'fitxa' }"
+    [class.actiu]="pestanyaActiva() === 'fitxa'">
+    Fitxa tècnica
+    </a>
+
+    <a [routerLink]="[]"
+    [queryParams]="{ tab: 'valoracio' }"
+    [class.actiu]="pestanyaActiva() === 'valoracio'">
+    Valoració
+    </a>
+</nav>
+
+@switch (pestanyaActiva()) {
+    @case ('detall') {
+    <p>Descripció: {{ joc.descripcio }}</p>
+    }
+
+    @case ('fitxa') {
+    <p>Categoria: {{ joc.categoria }}</p>
+    <p>Plataforma: {{ joc.plataforma }}</p>
+    <p>Data de llançament: {{ joc.dataLlancament }}</p>
+    }
+
+    @case ('valoracio') {
+    <p>Valoració: {{ joc.valoracio }}/10</p>
+    <p>Destacat: {{ joc.destacat ? 'Sí' : 'No' }}</p>
+    }
+
+    @default {
+    <p>Pestanya no disponible.</p>
+    }
+}
+}

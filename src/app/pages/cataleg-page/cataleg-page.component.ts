@@ -1,4 +1,5 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LlistaVideojocs } from '../../components/llista-videojocs/llista-videojocs.component'; // Importem el component de llista
 import { ELEMENTS_MOCK } from '../../mocks/dades-mock'; // Importem els 10 videojocs simulats
 import { Element } from '../../models/element.model'; // importem el model per tipar el videojoc seleccionat
@@ -6,6 +7,7 @@ import { FiltresVideojocs, type CriterisFiltre } from '../../components/filtres-
 import { DatePipe } from '@angular/common'; // permet formatar dates a la plantilla html
 import { Videojocs } from '../../services/videojocs.service'; // permet que el component principal conegui la classe del servei
 import { Subject, switchMap, catchError, of } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   imports: [LlistaVideojocs, FiltresVideojocs, DatePipe], // components disponibles a la plantilla HTML
@@ -25,12 +27,31 @@ export class CatalegPage implements OnInit {
   protected readonly title = signal('ioc-angular-catalegvj-joseprc');
   public nomAplicacio = 'Catàleg de videojocs';
   public videojocSeleccionat: Element | null = null; // inicialemnt no hi ha cap videojoc seleccionat
-  private readonly videojocsService = inject(Videojocs);
   public carregant = signal(false); // indica si tenim una petició HTTP en curs
   public missatgeError = signal(""); // guardarà el missatge que mostrarem si alguna cosa falla
+
+  private readonly videojocsService = inject(Videojocs);
+  private readonly router = inject(Router); //2.5 permet modificar els paràmnetres de l'url
+  private readonly route = inject(ActivatedRoute); // 2.5  permet recuperar els paràmetres de l'url
+  private readonly destroyRef = inject(DestroyRef); // 2.6
+  private criterisActuals: CriterisFiltre = { // 2.5  conserva els criteris per aplicar-los també quan les dades de l'api
+    text: '', categoria: ''
+  };
   private readonly recarregar$ = new Subject<void>();
+  
 
   ngOnInit(): void {
+    // Recuperem els criteris de filtratge des de l'URL
+    this.route.queryParamMap.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(params => {
+      this.criterisActuals = {
+        text: params.get('cerca') ?? '',
+        categoria: params.get('categoria') ?? ''
+      };
+      
+    this.filtrarVideojocs(this.criterisActuals);
+  });
   this.recarregar$.pipe(
     switchMap(() => {
       this.carregant.set(true);
@@ -55,7 +76,7 @@ export class CatalegPage implements OnInit {
       if (videojocs === null) return;
 
       this.elements = videojocs;
-      this.elementsFiltrats = [...videojocs];
+      this.filtrarVideojocs(this.criterisActuals);
       this.carregant.set(false);
     }
   });
@@ -92,8 +113,24 @@ export class CatalegPage implements OnInit {
     this.videojocSeleccionat = videojoc; // Guardem el videojoc seleccionat
   }
 
+  // Rep els criteris del component fill i actualitza l'URL
+rebreFiltres(criteris: CriterisFiltre): void {
+
+  this.criterisActuals = criteris;
+
+  this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: {
+      cerca: criteris.text || null,
+      categoria: criteris.categoria || null
+    },
+    queryParamsHandling: 'merge'
+  });
+
+  //this.filtrarVideojocs(criteris);
+}
   // rep els criteris enviats pel component FiltresVideojocs
-  rebreFiltres(criteris: CriterisFiltre): void {
+  private filtrarVideojocs(criteris: CriterisFiltre): void {
 
     // preparem el text per comparar-lo sense distinguir majúscules i minúscules
     const text = criteris.text.trim().toLowerCase();
@@ -107,7 +144,8 @@ export class CatalegPage implements OnInit {
       const coincideixText = videojoc.titol.toLowerCase().includes(text);
 
       // comprovem la categoria i si és buida acceptem totes les categories
-      const coincideixCategoria = criteris.categoria === '' || videojoc.categoria === criteris.categoria;
+      const coincideixCategoria = criteris.categoria === '' ||
+        videojoc.categoria.toLowerCase() === criteris.categoria.toLowerCase();
 
       // el joc ha de complir totes dues condicions
       return coincideixText && coincideixCategoria;
