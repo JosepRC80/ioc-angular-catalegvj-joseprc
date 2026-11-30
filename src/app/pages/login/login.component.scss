@@ -1,0 +1,56 @@
+.formulari-login {
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 24px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.camp label {
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.camp input {
+  padding: 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.missatge-error {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+h2 {
+  text-align: center;
+  color: #1e293b;
+}

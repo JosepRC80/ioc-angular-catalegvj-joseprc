@@ -1,1 +1,36 @@
-<p>login works!</p>
+<h2>Iniciar sessió</h2>
+
+<form [formGroup]="formulariLogin"
+      (ngSubmit)="iniciarSessio()"
+      class="formulari-login">
+
+  <div class="camp">
+    <label for="usuari">Usuari:</label>
+    <input
+      id="usuari"
+      type="text"
+      formControlName="usuari"
+      autocomplete="username">
+  </div>
+
+  <div class="camp">
+    <label for="contrasenya">Contrasenya:</label>
+    <input
+      id="contrasenya"
+      type="password"
+      formControlName="contrasenya"
+      autocomplete="current-password">
+  </div>
+
+  @if (missatgeError()) {
+    <p class="missatge-error" role="alert">
+      {{ missatgeError() }}
+    </p>
+  }
+
+  <button type="submit"
+          [disabled]="formulariLogin.invalid">
+    Iniciar sessió
+  </button>
+
+</form>
