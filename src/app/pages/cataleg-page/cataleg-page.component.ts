@@ -86,29 +86,7 @@ export class CatalegPage implements OnInit {
   reintentarCarrega(): void {
     this.recarregar$.next();
   }
-/*  // Botó temporal per comprovar el POST!!
-  provarPost(): void {
-    const nouVideojoc = {
-      titol: "Prova POST Angular EAC3",
-      descripcio: "Videojoc creat des del servei Angular",
-      categoria: "aventura",
-      plataforma: "PC",
-      dataLlancament: "2026-11-11",
-      valoracio: 8,
-      destacat: false
-    };
-
-    this.videojocsService.crearVideojoc(nouVideojoc).subscribe({
-      next: (videojoc) => {
-        console.log("Videojoc creat correctament!:", videojoc);
-        this.reintentarCarrega();
-      },
-      error: (error) => {
-        console.error("Error en crear el videojoc:", error);
-      }
-    });
-  }
-*/
+  
   seleccionarVideojoc(videojoc: Element): void {
     this.videojocSeleccionat = videojoc; // Guardem el videojoc seleccionat
   }

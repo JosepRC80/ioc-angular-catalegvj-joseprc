@@ -37,14 +37,10 @@ export class DetallVideojoc implements OnInit {
     if (this.id !== null) {
       this.videojocsService.obtenirVideojocPerId(this.id).subscribe({
         next: videojoc => {
-          console.log('Videojoc rebut:', videojoc);
           this.videojoc.set(videojoc);
-          console.log('Valor del signal:', this.videojoc());
         },
         error: () => {
-          console.error('Error rebut:', );
           this.missatgeError.set('No s’ha pogut recuperar el videojoc.');
-          console.log('Valor del signal error:', this.missatgeError());
         }
       });
     }

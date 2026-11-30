@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core'; // importem Component i Input d'Angular
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core'; // importem Component i Input d'Angular
 import { Element } from '../../models/element.model'; // Importem el nostre model de videojocs
 import { EtiquetaCategoria } from '../etiqueta-categoria/etiqueta-categoria.component';
 
@@ -8,6 +8,7 @@ import { EtiquetaCategoria } from '../etiqueta-categoria/etiqueta-categoria.comp
   selector: 'app-targeta-videojoc',
   styleUrl: './targeta-videojoc.component.scss',
   templateUrl: './targeta-videojoc.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TargetaVideojoc {
 

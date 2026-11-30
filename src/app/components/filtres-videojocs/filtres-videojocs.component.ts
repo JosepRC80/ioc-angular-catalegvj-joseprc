@@ -185,9 +185,6 @@ export class FiltresVideojocs {
       categoria: this.formulariCerca.controls.categoria.value
     };
 
-    // comprovo quines dades estic a punt d'enviar
-    console.log('Filtres enviats:', criteris);
-
     // guardo la cerca vàlida a l'historial
     this.guardarCerca(criteris);
 

@@ -517,3 +517,332 @@ com el servidor Angular.
 
 L'API ha d'estar disponible al port 4301 abans de
 comprovar les consultes del catàleg i els formularis.
+
+
+
+
+---
+
+# EAC4 - Navegació, arquitectura i optimització
+
+## Descripció
+
+En aquesta activitat s'ha ampliat el catàleg de videojocs
+amb un sistema de navegació, rutes parametritzades,
+autenticació simulada, protecció de rutes, càrrega diferida
+i tècniques d'optimització del rendiment.
+
+## Branca de desenvolupament
+
+L'EAC4 s'ha desenvolupat a la branca:
+
+`ra4-navegacio`
+
+## Versions principals
+
+| Eina | Versió |
+|---|---|
+| Angular | 22.2.0 |
+| Angular CLI | 22.2.0 |
+| Angular CDK | 22.3.0 |
+| Node.js | 24.21.0 |
+| npm | 11.19.0 |
+| TypeScript | 6.0.3 |
+| Sistema operatiu | Windows x64 |
+
+## Instal·lació i execució
+
+Instal·lar les dependències del projecte:
+
+```bash
+npm install
+```
+
+Iniciar l'API REST local en una primera terminal:
+
+```bash
+npm run api
+```
+
+Iniciar l'aplicació Angular en una segona terminal:
+
+```bash
+ng serve
+```
+
+Adreça de l'aplicació:
+
+http://localhost:4200
+
+Endpoint de l'API:
+
+http://localhost:4301/videojocs
+
+Compilar l'aplicació per a producció:
+
+```bash
+ng build
+```
+
+Executar les proves automatitzades:
+
+```bash
+npm test
+```
+
+## Exercici 1 - Sistema de rutes i navegació
+
+S'ha configurat Angular Router per separar les diferents
+pàgines de l'aplicació.
+
+S'ha incorporat un menú de navegació amb RouterLink,
+RouterLinkActive i un fil d'Ariadna que identifica
+la pàgina activa.
+
+### Mapa de rutes
+
+| Ruta | Funcionalitat |
+|---|---|
+| / | Redirecció al catàleg |
+| /cataleg | Catàleg de videojocs |
+| /videojoc/:id | Detall d'un videojoc |
+| /preferits | Secció amb lazy loading |
+| /login | Formulari d'inici de sessió |
+| /administracio | Ruta protegida |
+| ** | Redirecció al catàleg |
+
+Fitxer principal de configuració:
+
+`src/app/app.routes.ts`
+
+## Exercici 2 - Paràmetres i navegació programàtica
+
+S'utilitza ActivatedRoute per recuperar l'identificador
+del videojoc i els paràmetres de consulta de l'URL.
+
+El servei Videojocs incorpora el mètode
+obtenirVideojocPerId() per recuperar un videojoc de l'API.
+
+### Pestanyes del detall
+
+- tab=detall: descripció del videojoc.
+- tab=fitxa: categoria, plataforma i data de llançament.
+- tab=valoracio: valoració i estat destacat.
+
+Exemple:
+
+`/videojoc/1?tab=fitxa`
+
+### Persistència dels filtres
+
+Els criteris de cerca es conserven a l'URL mitjançant
+els queryParams cerca i categoria.
+
+Exemple:
+
+`/cataleg?cerca=Mario&categoria=Plataformes`
+
+S'utilitza Router.navigate() per actualitzar l'URL
+quan l'usuari aplica els filtres.
+
+En recarregar la pàgina es recuperen els criteris
+i s'apliquen novament al catàleg i al formulari.
+
+S'utilitza takeUntilDestroyed() per gestionar
+les subscripcions del catàleg i dels filtres.
+
+## Exercici 3 - Autenticació simulada i protecció de rutes
+
+La ruta /administracio està protegida mitjançant
+un guard funcional de tipus CanActivateFn.
+
+Fitxer del servei:
+
+`src/app/services/autenticacio.service.ts`
+
+Fitxer del guard:
+
+`src/app/guards/autenticacio.guard.ts`
+
+L'estat d'autenticació es conserva mitjançant un signal
+booleà i s'exposa amb asReadonly().
+
+### Credencials simulades
+
+- Usuari: admin
+- Contrasenya: admin123
+
+Quan un usuari no autenticat intenta accedir a
+Administració, el guard el redirigeix al login
+conservant la ruta original amb returnUrl.
+
+Després d'una autenticació correcta, s'utilitza
+Router.navigateByUrl() per recuperar la ruta sol·licitada.
+
+També s'ha incorporat un botó per tancar la sessió.
+
+L'autenticació és exclusivament didàctica.
+No representa un sistema de seguretat real i l'estat
+de la sessió es perd en recarregar l'aplicació.
+
+## Exercici 4 - Lazy loading i preloading
+
+La secció Preferits disposa d'un fitxer de rutes propi:
+
+`src/app/pages/preferits/preferits.routes.ts`
+
+S'utilitza loadChildren() des d'app.routes.ts per
+carregar de manera diferida les rutes de la secció.
+
+Al fitxer app.config.ts s'ha configurat:
+
+```typescript
+provideRouter(routes, withPreloading(PreloadAllModules))
+```
+
+Aquesta estratègia permet precarregar les seccions lazy
+en segon pla després de la navegació inicial.
+
+El mapa de carpetes i les decisions d'arquitectura
+es troben documentats a:
+
+`docs/navegacio.md`
+
+## Exercici 5 - Optimització del rendiment
+
+### Estratègia OnPush
+
+S'ha declarat explícitament:
+
+```typescript
+changeDetection: ChangeDetectionStrategy.OnPush
+```
+
+Als components:
+
+- LlistaVideojocs.
+- TargetaVideojoc.
+
+Els components reben les dades mitjançant @Input
+i comuniquen els esdeveniments mitjançant @Output.
+
+Els filtres generen un nou array amb filter(),
+evitant modificar directament l'array original.
+
+A Angular 22, OnPush és l'estratègia predeterminada.
+La declaració explícita permet documentar aquesta
+decisió de rendiment.
+
+### Virtualització amb Angular CDK
+
+S'ha instal·lat Angular CDK amb la comanda:
+
+```bash
+npm install @angular/cdk@22
+```
+
+El component LlistaVideojocs utilitza ScrollingModule,
+cdk-virtual-scroll-viewport i cdkVirtualFor.
+
+Configuració:
+
+- Alçada del viewport: 520 px.
+- Alçada de cada element: 260 px.
+- itemSize: 260 px.
+- Identificació dels elements amb trackBy.
+
+La virtualització permet renderitzar només els elements
+visibles i els elements addicionals del marge de
+precàrrega, reduint el nombre d'elements presents al DOM.
+
+### Renderització diferida amb @defer
+
+S'ha aplicat @defer al panell de detall del videojoc
+seleccionat dins de cataleg-page.component.html.
+
+```html
+@defer (when videojocSeleccionat !== null)
+```
+
+El panell es renderitza quan l'usuari selecciona
+un videojoc.
+
+S'utilitzen @placeholder i @loading per gestionar
+els estats previs a la renderització del contingut.
+
+Aquesta decisió evita renderitzar inicialment una
+secció secundària que encara no necessita l'usuari.
+
+### Auditoria de la mida del build
+
+Resultats obtinguts amb ng build el 30/11/2026:
+
+| Indicador | Exercici 4 | Exercici 5 |
+|---|---:|---:|
+| Mida inicial | 347,94 kB | 447,04 kB |
+| Transferència inicial estimada | 93,17 kB | 118,28 kB |
+| Chunk preferits-routes | 363 bytes | 363 bytes |
+| Chunk common | - | 3,19 kB |
+
+Chunks lazy generats a l'exercici 5:
+
+- chunk-XZXJK3C7.js: common (3,19 kB).
+- chunk-2TVREEV3.js: preferits-routes (363 bytes).
+
+La mida inicial ha augmentat 99,10 kB respecte
+a l'exercici 4.
+
+Aquest increment és coherent amb la incorporació
+d'Angular CDK i les noves dependències utilitzades.
+
+La virtualització està orientada a reduir el nombre
+d'elements renderitzats simultàniament, no necessàriament
+a reduir la mida inicial dels fitxers JavaScript.
+
+La compilació ha finalitzat correctament i els chunks
+lazy es generen de manera independent.
+
+## Documentació tècnica
+
+- docs/models.md
+- docs/serveis.md
+- docs/formularis.md
+- docs/navegacio.md
+
+
+
+## Validació final del projecte
+
+S'han actualitzat les proves automatitzades per adaptar-les
+a la nova arquitectura de navegació de l'aplicació.
+
+S'ha incorporat provideRouter([]) a la configuració
+del TestBed dels components que necessiten Angular Router.
+
+També s'ha corregit la duplicació del router-outlet
+i s'han eliminat els missatges temporals de depuració.
+
+Comanda de validació:
+
+```bash
+npm test -- --watch=false
+```
+
+Resultats definitius del 30/11/2026:
+
+- Fitxers de proves superats: 13/13.
+- Tests superats: 15/15.
+- Tests fallits: 0.
+- Build de producció completat correctament.
+
+## Auditoria de dependències
+
+S'ha executat npm audit i npm audit fix --dry-run.
+
+S'han detectat 11 vulnerabilitats:
+1 baixa, 3 moderades i 7 altes.
+
+S'ha decidit ajornar les actualitzacions de dependències
+per preservar l'estabilitat de la versió del lliurament.
+
+Les vulnerabilitats continuen pendents de resolució.

@@ -1,16 +1,42 @@
+// Estils del botó de selecció (EAC2)
 .boto-seleccionar {
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 
-    &:hover {
-        background-color: #1d4ed8;
-    }
+  &:hover {
+    background-color: #1d4ed8;
+  }
 
-    &:focus-visible {
-        outline: 3px solid #f59e0b;
-        outline-offset: 3px;
-    }
+  &:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+  }
+}
+
+// EAC4 - Exercici 5.2: virtualització amb Angular CDK
+:host {
+  display: block;
+  height: 260px;
+  box-sizing: border-box;
+  padding: 6px;
+}
+
+.targeta-videojoc {
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: auto;
+}
+
+.targeta-videojoc h3 {
+  margin: 0 0 10px;
+}
+
+.targeta-videojoc p {
+  margin: 8px 0;
 }

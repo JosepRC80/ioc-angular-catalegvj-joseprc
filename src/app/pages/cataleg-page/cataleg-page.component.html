@@ -1,8 +1,11 @@
-<!-- enllaç d'accessibilitat per saltar directament al contingut principal -->
-<a href="#contingut-principal" class="enllac-salt">Salta al contingut principal</a>
+<!-- Enllaç d'accessibilitat per saltar directament al contingut principal -->
+<a href="#contingut-principal" class="enllac-salt">
+  Salta al contingut principal
+</a>
 
-<!-- contingut principal de l'aplicació-->
+<!-- Contingut principal de l'aplicació -->
 <main class="container" id="contingut-principal" tabindex="-1">
+
   <h1>{{ nomAplicacio }}</h1>
 
   <p>Josep Riego Cladera - Aquesta aplicació és un catàleg de videojocs moderns</p>
@@ -17,17 +20,19 @@
     <p>El catàleg inclou videojocs de totes les plataformes, així com captures de pantalla i petites descripcions.</p>
   </aside>
 
-  <!-- Component de filtres del catàleg-->
+  <!-- Component de filtres del catàleg -->
   <app-filtres-videojocs
-    (aplicarFiltres)="rebreFiltres($event)"> // component de filtreS: escoltem l'esdeveniment que envia
+    (aplicarFiltres)="rebreFiltres($event)">
   </app-filtres-videojocs>
 
   <!-- Estat de càrrega -->
   @if (carregant()) {
-    <p role="status" aria-live="polite">Carregant videojocs...</p>
+    <p role="status" aria-live="polite">
+      Carregant videojocs...
+    </p>
   }
 
-  <!-- Banner d'error de connexió amb l'API-->
+  <!-- Banner d'error de connexió amb l'API -->
   @if (missatgeError()) {
     <div class="banner-error" role="alert">
       <p>{{ missatgeError() }}</p>
@@ -38,10 +43,7 @@
     </div>
   }
 
-  <!-- Botó temporal per comprovar el POST!!-->
-  <!-- <button type="button" (click)="provarPost()">Provar POST Angular</button>  -->
-
-  <!-- Component de llista -->
+  <!-- Component de llista virtualitzada -->
   <div class="jocs">
     <app-llista-videojocs
       [videojocs]="elementsFiltrats"
@@ -49,32 +51,39 @@
     </app-llista-videojocs>
   </div>
 
-  <!-- Component de llista: rep els videojocs i comunica la selecció al pare-->
-  <div class="jocs">
-    <app-llista-videojocs
-      [videojocs]="elementsFiltrats" // mostra, només, el resultat de la cerca filtrada
-      (seleccionarVideojoc)="seleccionarVideojoc($event)">
-    </app-llista-videojocs>
-  </div>
+  <!-- EAC4 - Exercici 5.3-->
+  @defer (when videojocSeleccionat !== null) {
 
-  <!-- panell de detall del videojoc seleccionat -->
-  <section class="detall-videojoc" aria-labelledby="titol-detall">
+    <section class="detall-videojoc" aria-labelledby="titol-detall">
 
-    <h2 id="titol-detall">Detall del videojoc</h2>
-    
-    <!-- Mostrem el videojoc seleccionat -->
-    @if (videojocSeleccionat) {
+      <h2 id="titol-detall">Detall del videojoc</h2>
 
-      <h3>{{ videojocSeleccionat.titol }}</h3>
-      <p>Descripcio: {{ videojocSeleccionat.descripcio }}</p>
-      <p>Categoria: {{ videojocSeleccionat.categoria }}</p>
-      <p>Plataforma: {{ videojocSeleccionat.plataforma }}</p>
-      <p>Data de llançament: {{ videojocSeleccionat.dataLlancament | date: 'dd/MM/yyyy' }}</p>
-      <p>Valoració: {{ videojocSeleccionat.valoracio }}</p>
+      <!-- Mostrem el videojoc seleccionat -->
+      @if (videojocSeleccionat) {
 
-    } @else {
-      <!-- Missatge inicial quan encara no s'ha seleccionat cap joc-->
-      <p>Selecciona un videojoc del catàleg per consultar-ne els detalls.</p>
-    }
-  </section>
+        <h3>{{ videojocSeleccionat.titol }}</h3>
+        <p>Descripció: {{ videojocSeleccionat.descripcio }}</p>
+        <p>Categoria: {{ videojocSeleccionat.categoria }}</p>
+        <p>Plataforma: {{ videojocSeleccionat.plataforma }}</p>
+        <p>Data de llançament: {{ videojocSeleccionat.dataLlancament | date: 'dd/MM/yyyy' }}</p>
+        <p>Valoració: {{ videojocSeleccionat.valoracio }}</p>
+
+      } @else {
+
+        <p>Selecciona un videojoc del catàleg per consultar-ne els detalls.</p>
+
+      }
+
+    </section>
+
+  } @placeholder {
+
+    <p>Selecciona un videojoc del catàleg per consultar-ne els detalls.</p>
+
+  } @loading {
+
+    <p role="status">Carregant el detall del videojoc...</p>
+
+  }
+
 </main>
