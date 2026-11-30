@@ -10,9 +10,12 @@ export const routes: Routes = [
     { path: 'cataleg', component: CatalegPage, title: 'Catàleg' }, // 1.5
     { path: 'videojoc/:id', component: DetallVideojoc, title: 'Detall del videojoc' },
     { path: 'login', component: Login, title: 'Login' },
-    { path: 'administracio', component: Administracio, title: 'Administració', canActivate: [autenticacioGuard] },
+    { path: 'administracio', component: Administracio, title: 'Administració',
+        canActivate: [autenticacioGuard]
+    },
     { path: 'preferits',
-        loadComponent: () => import('./pages/preferits/preferits.component').then(m => m.Preferits),
-        title: 'Preferits' }, // 1.3
+        loadChildren: () => import('./pages/preferits/preferits.routes')
+        .then(m => m.preferitsRoutes)
+    },
     { path: '**', redirectTo: 'cataleg' }, // 1.4
 ];
